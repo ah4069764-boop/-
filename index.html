@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آماروید — بستر برگزاری آزمون آنلاین</title>
+<script>
+document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+</script>
+<style>
+:root {
+  --cyan: #00f0ff; --pink: #ff2a6d; --purple: #b026ff;
+  --green: #05ffa1; --orange: #ff9f1c; --yellow: #ffd60a;
+  --bg: #050510; --text: #fff; --muted: rgba(255,255,255,0.6);
+  --glass: rgba(10,15,30,0.78); --border: rgba(0,240,255,0.28);
+  --track: rgba(255,255,255,0.08); --glow: 8px;
+  --input-bg: rgba(0,0,0,0.35); --grid: rgba(0,240,255,0.03);
+}
+[data-theme="light"] {
+  --cyan: #007fa8; --pink: #d41c4f; --purple: #7c1cc4;
+  --green: #00a370; --orange: #d97d00; --yellow: #a88a00;
+  --bg: #eef2f8; --text: #14192e; --muted: rgba(20,25,46,0.65);
+  --glass: rgba(255,255,255,0.92); --border: rgba(0,127,168,0.35);
+  --track: rgba(0,0,0,0.08); --glow: 2px;
+  --input-bg: rgba(255,255,255,0.85); --grid: rgba(0,80,120,0.05);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100vh; overflow-x: hidden; }
+body {
+  background-color: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    radial-gradient(circle at 15% 15%, rgba(0,240,255,.08), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(255,42,109,.08), transparent 45%);
+  background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  transition: background-color .4s, color .4s;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 0 40px;
+}
+header.hero {
+  width: 100%; padding: 22px 16px 26px;
+  text-align: center; position: relative;
+  background: linear-gradient(180deg, rgba(0,240,255,.08), transparent);
+  border-bottom: 1px solid var(--border); margin-bottom: 20px;
+}
+header.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at center top, rgba(0,240,255,.2), transparent 60%),
+    radial-gradient(ellipse at center bottom, rgba(176,38,255,.15), transparent 60%);
+  pointer-events: none;
+}
+.hero-title {
+  font-size: 1.9rem; font-weight: 900; letter-spacing: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; animation: gradientMove 4s linear infinite;
+  text-shadow: 0 0 30px rgba(0,240,255,.4); position: relative;
+}
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+.hero-sub { color: var(--muted); font-size: .85rem; margin-top: 8px; letter-spacing: 1px; }
+.hero-credit {
+  font-size: .62rem; color: var(--muted);
+  margin-top: 6px; opacity: .7; letter-spacing: .5px;
+}
+.hero-icons { font-size: 1.3rem; margin-bottom: 6px; letter-spacing: 6px; }
+.theme-btn {
+  position: absolute; top: 16px; left: 16px;
+  width: 42px; height: 42px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--glass);
+  backdrop-filter: blur(10px); color: var(--text); font-size: 1.2rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .25s; z-index: 10;
+}
+.theme-btn:hover { transform: scale(1.08); box-shadow: 0 0 15px var(--cyan); border-color: var(--cyan); }
+.screen { display: none; width: 100%; max-width: 780px; padding: 0 14px; animation: fadeIn .35s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card {
+  background: var(--glass); backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border); border-radius: 20px; padding: 26px 22px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.35);
+  transition: background-color .4s, border-color .4s;
+}
+h2 {
+  color: var(--cyan); text-shadow: 0 0 6px var(--cyan);
+  font-size: 1.15rem; margin-bottom: 16px; text-align: center;
+}
+h3 { font-size: 1rem; margin-bottom: 10px; line-height: 1.7; }
+h4 { color: var(--cyan); font-size: .92rem; }
+label { display: block; color: var(--muted); font-size: .82rem; margin: 10px 0 4px; }
+input, select, textarea {
+  width: 100%; padding: 13px; margin: 6px 0;
+  background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-family: inherit;
+  font-size: .95rem; transition: border-color .3s, box-shadow .3s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,240,255,.15);
+}
+select option { background: var(--bg); color: var(--text); }
+button {
+  width: 100%; padding: 13px; margin: 7px 0;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0,240,255,.15), rgba(176,38,255,.15));
+  color: var(--text); font-family: inherit; font-size: .95rem;
+  font-weight: 600; cursor: pointer; transition: all .25s ease;
+}
+button:hover { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,240,255,.3); transform: translateY(-2px); }
+button:active { transform: translateY(0); }
+button.primary { background: linear-gradient(135deg, var(--cyan), var(--purple)); color: #fff; border: none; }
+button.danger { background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; border: none; }
+button.back-btn {
+  background: transparent; border: 2px solid var(--purple);
+  color: var(--purple); font-weight: 700;
+}
+button.back-btn:hover {
+  background: rgba(176,38,255,.15); box-shadow: 0 0 12px rgba(176,38,255,.4);
+}
+button.small { width: auto; padding: 6px 12px; font-size: .78rem; margin: 4px; }
+button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.msg { text-align: center; margin-top: 10px; font-size: .88rem; min-height: 20px; }
+.msg.ok { color: var(--green); }
+.msg.err { color: var(--pink); }
+.msg.warn { color: var(--orange); }
+hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.item-box {
+  background: rgba(0,0,0,.28); padding: 12px 14px; border-radius: 10px;
+  margin: 8px 0; border: 1px solid var(--border);
+}
+.teacher-item {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.teacher-info { flex: 1; min-width: 200px; }
+.teacher-name { font-weight: 700; color: var(--cyan); font-size: .92rem; }
+.teacher-meta { font-size: .78rem; color: var(--muted); margin-top: 3px; line-height: 1.6; }
+.teacher-pass {
+  font-family: 'Courier New', monospace; color: var(--green);
+  font-weight: 700; letter-spacing: 2px;
+  background: rgba(5,255,161,.1); padding: 2px 8px; border-radius: 6px;
+}
+.expiry-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 8px;
+  font-size: .7rem; font-weight: 700; margin-top: 4px;
+}
+.expiry-badge.active { background: rgba(5,255,161,.15); color: var(--green); }
+.expiry-badge.warning { background: rgba(255,159,28,.15); color: var(--orange); }
+.expiry-badge.expired { background: rgba(255,42,109,.15); color: var(--pink); }
+.dur-badge {
+  display: inline-block; padding: 1px 7px; border-radius: 6px;
+  font-size: .66rem; font-weight: 700; margin-right: 5px;
+}
+.dur-badge.short { background: rgba(0,240,255,.15); color: var(--cyan); }
+.dur-badge.year { background: rgba(176,38,255,.15); color: var(--purple); }
+.question-edit {
+  background: rgba(0,0,0,.25); padding: 14px; border-radius: 12px;
+  margin: 10px 0; border: 1px solid var(--border);
+}
+.option-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.option-row label {
+  display: flex; align-items: center; gap: 5px; margin: 0;
+  cursor: pointer; color: var(--cyan); font-size: .78rem;
+  white-space: nowrap; flex-shrink: 0;
+}
+.option-row input[type="radio"] { width: auto; margin: 0; accent-color: var(--cyan); }
+.option-row input[type="text"] { flex: 1; margin: 0; padding: 9px; }
+.option-label {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; margin: 7px 0;
+  background: rgba(0,0,0,.3); border: 1px solid var(--border);
+  border-radius: 10px; cursor: pointer; transition: all .2s;
+  font-size: .92rem;
+}
+.option-label:hover { border-color: var(--cyan); background: rgba(0,240,255,.08); }
+.option-label input[type="radio"] { width: auto; margin: 0; accent-color: var(--cyan); }
+.result-table { width: 100%; border-collapse: collapse; font-size: .76rem; margin-top: 10px; }
+.result-table th, .result-table td {
+  padding: 7px 5px; text-align: right;
+  border-bottom: 1px solid var(--border); word-break: break-word;
+}
+.result-table th { color: var(--cyan); font-weight: 600; font-size: .72rem; }
+.score-good { color: var(--green); font-weight: 700; }
+.score-mid { color: var(--yellow); font-weight: 700; }
+.score-bad { color: var(--pink); font-weight: 700; }
+.cheat-badge {
+  display: inline-block; padding: 2px 7px; border-radius: 6px;
+  background: rgba(255,42,109,.2); color: var(--pink);
+  font-size: .66rem; font-weight: 700;
+}
+.ip-cell {
+  font-family: 'Courier New', monospace;
+  font-size: .68rem; color: var(--muted);
+  direction: ltr; text-align: left;
+}
+.progress-bar { height: 6px; background: var(--track); border-radius: 3px; margin: 10px 0; overflow: hidden; }
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple));
+  transition: width .4s ease;
+}
+.big-result { text-align: center; padding: 24px 16px; }
+.big-result .score {
+  font-size: 3rem; font-weight: 900;
+  font-family: 'Courier New', monospace; margin: 14px 0;
+  text-shadow: 0 0 20px currentColor;
+}
+.big-result .score.good { color: var(--green); }
+.big-result .score.mid { color: var(--yellow); }
+.big-result .score.bad { color: var(--pink); }
+.warning-banner {
+  background: linear-gradient(135deg, rgba(255,42,109,.2), rgba(255,159,28,.2));
+  border: 2px solid var(--pink); border-radius: 12px; padding: 14px;
+  margin-bottom: 14px; text-align: center;
+  font-weight: 700; color: var(--pink);
+  animation: warningPulse 1.5s infinite;
+  font-size: .85rem; line-height: 1.7;
+}
+@keyframes warningPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(255,42,109,.4); }
+  50% { box-shadow: 0 0 25px rgba(255,42,109,.7); }
+}
+.cheat-screen { text-align: center; padding: 40px 20px; }
+.cheat-screen .icon { font-size: 4rem; margin-bottom: 16px; }
+.cheat-screen .title {
+  font-size: 1.5rem; color: var(--pink);
+  text-shadow: 0 0 15px var(--pink); margin-bottom: 12px; font-weight: 900;
+}
+.cheat-screen .desc { color: var(--muted); font-size: .9rem; line-height: 1.8; }
+.private-note {
+  background: rgba(176,38,255,.12); border: 1px solid var(--purple);
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+  text-align: center; color: var(--purple); font-weight: 600; font-size: .85rem;
+}
+.nav-bar { display: flex; gap: 8px; margin-top: 10px; }
+.nav-bar button { flex: 1; }
+.setting-line {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; margin: 8px 0;
+  background: rgba(0,0,0,.25); border: 1px solid var(--border);
+  border-radius: 10px; cursor: pointer;
+  transition: border-color .25s;
+}
+.setting-line:hover { border-color: var(--cyan); }
+.setting-line input[type="checkbox"] {
+  width: auto; margin: 0; accent-color: var(--cyan);
+  transform: scale(1.2); cursor: pointer;
+}
+.setting-line span { font-size: .88rem; color: var(--text); font-weight: 500; }
+.setting-desc { font-size: .7rem; color: var(--muted); margin: 0 0 8px 26px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .hero-title { font-size: 1.2rem; letter-spacing: 2px; }
+  .hero-sub { font-size: .72rem; }
+  .hero-credit { font-size: .56rem; }
+  .card { padding: 18px 14px; }
+  h2 { font-size: 1rem; }
+  .theme-btn { width: 36px; height: 36px; font-size: 1rem; top: 12px; left: 12px; }
+  .result-table { font-size: .68rem; }
+  .result-table th, .result-table td { padding: 5px 3px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-btn" id="themeToggle" title="تغییر تم">🌙</button>
+  <div class="hero-icons">⚡🎓🚀🎓⚡</div>
+  <div class="hero-title">آماروید</div>
+  <div class="hero-sub">بستر برگزاری آزمون آنلاین هوشمند</div>
+  <div class="hero-credit">توسعه یافته توسط امیر حسین حسینی</div>
+</header>
+
+<div id="screen-choice" class="screen active">
+  <div class="card">
+    <h2>🔐 ورود به سامانه</h2>
+    <button class="primary" onclick="show('screen-admin-login')">👨‍💼 ورود مدیر سایت</button>
+    <button class="primary" onclick="show('screen-teacher-login')">👨‍🏫 ورود معلم</button>
+    <button onclick="prepareStudentScreen()">🎓 ورود دانش‌آموز</button>
+  </div>
+</div>
+
+<div id="screen-admin-login" class="screen">
+  <div class="card">
+    <h2>👨‍💼 ورود مدیر سایت</h2>
+    <label>رمز مدیر:</label>
+    <input type="password" id="adminPass" placeholder="رمز مدیر" autocomplete="off">
+    <button class="primary" onclick="adminLogin()">ورود</button>
+    <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+    <div class="msg err" id="adminLoginMsg"></div>
+  </div>
+</div>
+
+<div id="screen-admin-panel" class="screen">
+  <div class="card">
+    <h2>👨‍💼 پنل مدیر — مدیریت معلمان</h2>
+    <button class="primary" onclick="showAddTeacherForm()">➕ دریافت مهلت تست برای معلم جدید</button>
+    <div id="add-teacher-form" style="display:none;">
+      <label>نام معلم:</label>
+      <input type="text" id="tName" placeholder="نام و نام خانوادگی">
+      <label>مدت اشتراک:</label>
+      <select id="tDuration">
+        <option value="3days">۳ روز (تست)</option>
+        <option value="1year">۱ سال (کامل)</option>
+      </select>
+      <div class="nav-bar">
+        <button class="primary" onclick="createTeacher()">🔑 تولید رمز و فعال‌سازی</button>
+        <button onclick="cancelAddTeacher()">لغو</button>
+      </div>
+      <div class="msg" id="createTeacherMsg"></div>
+    </div>
+    <hr>
+    <h4 style="margin-bottom:10px;">👥 معلمان موجود</h4>
+    <div id="teachers-list"></div>
+    <hr>
+    <button class="danger" onclick="adminLogout()">🚪 خروج از پنل</button>
+  </div>
+</div>
+
+<div id="screen-teacher-login" class="screen">
+  <div class="card">
+    <h2>👨‍🏫 ورود معلم</h2>
+    <label>رمز عبور:</label>
+    <input type="password" id="teacherPass" placeholder="رمز خود را وارد کنید" autocomplete="off">
+    <button class="primary" onclick="teacherLogin()">ورود</button>
+    <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+    <div class="msg err" id="teacherLoginMsg"></div>
+  </div>
+</div>
+
+<div id="screen-teacher-panel" class="screen">
+  <div class="card">
+    <h2 id="teacherPanelTitle">👨‍🏫 پنل معلم</h2>
+    <div id="teacherExpiryDisplay"></div>
+    <hr>
+    <div id="exams-list"></div>
+    <hr>
+    <button class="primary" onclick="showCreateExam()">➕ ایجاد آزمون جدید</button>
+    <button onclick="showResultsScreen()">📊 نتایج دانش‌آموزان</button>
+    <button class="danger" onclick="teacherLogout()">🚪 خروج</button>
+  </div>
+</div>
+
+<div id="screen-create-exam" class="screen">
+  <div class="card">
+    <h2>➕ ایجاد آزمون جدید</h2>
+    <label>عنوان آزمون:</label>
+    <input type="text" id="examTitle" placeholder="مثلاً: ریاضی فصل اول">
+    <hr>
+    <label style="margin-bottom:8px;">⚙️ تنظیمات آزمون</label>
+    <div class="setting-line" onclick="toggleSetting('isPrivate')">
+      <input type="checkbox" id="isPrivate" onclick="event.stopPropagation(); togglePrivate();">
+      <span>🔒 آزمون خصوصی (فقط دانش‌آموزان مجاز)</span>
+    </div>
+    <div class="setting-desc">دانش‌آموز باید نام خود را دقیقاً مطابق لیست وارد کند.</div>
+    <div class="setting-line" onclick="toggleSetting('disableBack')">
+      <input type="checkbox" id="disableBack" onclick="event.stopPropagation();">
+      <span>🚫 غیرفعال کردن برگشت به سؤال قبلی</span>
+    </div>
+    <div class="setting-desc">اگر فعال باشد، دانش‌آموز پس از پاسخ نمی‌تواند به سؤال قبل برگردد.</div>
+    <div class="setting-line" onclick="toggleSetting('hideScore')">
+      <input type="checkbox" id="hideScore" onclick="event.stopPropagation();">
+      <span>🙈 نمایش ندادن نمره به دانش‌آموز</span>
+    </div>
+    <div class="setting-desc">اگر فعال باشد، در پایان آزمون نمره به دانش‌آموز نشان داده نمی‌شود.</div>
+    <div id="private-section" style="display:none;margin-top:10px;">
+      <label>نام دانش‌آموزان مجاز (یکی یکی اضافه کنید):</label>
+      <input type="text" id="allowedStudentInput" placeholder="نام دانش‌آموز را وارد کنید">
+      <button class="small primary" onclick="addAllowedStudent()">➕ افزودن</button>
+      <div id="allowed-list"></div>
+    </div>
+    <hr>
+    <div id="questions-container"></div>
+    <button onclick="addQuestion()">➕ افزودن سؤال</button>
+    <div class="nav-bar">
+      <button class="primary" onclick="saveExam()">💾 ذخیره آزمون</button>
+      <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-results-list" class="screen">
+  <div class="card">
+    <h2>📊 نتایج دانش‌آموزان</h2>
+    <div id="results-list"></div>
+    <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+  </div>
+</div>
+
+<div id="screen-student" class="screen">
+  <div class="card">
+    <h2>🎓 ورود دانش‌آموز</h2>
+    <div id="student-private-note"></div>
+    <label>نام و نام خانوادگی:</label>
+    <input type="text" id="studentName" placeholder="نام شما">
+    <label>آزمون مورد نظر:</label>
+    <select id="examSelect"></select>
+    <div class="nav-bar">
+      <button class="primary" onclick="prepareExamStart()">🚀 شروع آزمون</button>
+      <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+    </div>
+    <div class="msg err" id="studentMsg"></div>
+  </div>
+</div>
+
+<div id="screen-exam-warning" class="screen">
+  <div class="card">
+    <h2>⚠️ توجه مهم — قبل از شروع آزمون</h2>
+    <div class="warning-banner" style="font-size:.95rem;">
+      🔴 خاموش شدن گوشی، رفتن به برنامهٔ دیگر، یا بستن مرورگر<br>
+      باعث <strong>غیرفعال شدن فوری آزمون</strong> و <strong>ثبت نمرهٔ صفر</strong> می‌شود.
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;text-align:center;line-height:1.9;">
+      لطفاً در طول آزمون از گوشی برای کار دیگری استفاده نکنید.<br>
+      IP دستگاه شما ثبت می‌شود و در نتایج معلم قابل مشاهده است.
+    </p>
+    <div class="nav-bar">
+      <button class="primary" onclick="beginExamSession()">✅ متوجه شدم، شروع آزمون</button>
+      <button class="back-btn" onclick="goBack()">⬅️ بازگشت</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-exam-take" class="screen">
+  <div class="card">
+    <div class="warning-banner">
+      ⚠️ خاموش شدن گوشی یا رفتن به برنامهٔ دیگر = غیرفعال شدن فوری آزمون
+    </div>
+    <h2 id="examTitleDisplay"></h2>
+    <div class="progress-bar"><div class="progress-fill" id="examProgress"></div></div>
+    <p id="questionCounter" style="text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:8px;"></p>
+    <div id="question-display"></div>
+    <div class="nav-bar">
+      <button class="back-btn" onclick="prevQuestion()" id="prevBtn" style="display:none;">⬅️ سؤال قبلی</button>
+      <button class="primary" onclick="nextQuestion()" id="nextBtn">سؤال بعدی</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-cheated" class="screen">
+  <div class="card cheat-screen">
+    <div class="icon">🚫</div>
+    <div class="title">آزمون غیرفعال شد</div>
+    <div class="desc">
+      به دلیل تلاش برای تقلب (خروج از برنامه یا خاموش شدن گوشی)<br>
+      آزمون شما غیرفعال شد و <strong style="color:var(--pink);">نمرهٔ صفر</strong> برای شما ثبت گردید.
+    </div>
+    <button class="primary" onclick="goBack()" style="margin-top:20px;">بازگشت</button>
+  </div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="card">
+    <h2>🎉 پایان آزمون</h2>
+    <div class="big-result" id="resultDisplay"></div>
+    <button class="primary" onclick="goBack()">بازگشت</button>
+  </div>
+</div>
+
+<script>
+// ===================== ثابت‌ها =====================
+const ADMIN_PASSWORD = 'amir13921392';
+const KEYS = {
+  teachers: 'amarvoid_teachers',
+  exams: 'amarvoid_exams',
+  results: 'amarvoid_results',
+  activeExam: 'amarvoid_active_exam'
+};
+const SUBSCRIPTION_DURATIONS = {
+  '3days': { ms: 3 * 24 * 60 * 60 * 1000, label: '۳ روز' },
+  '1year': { ms: 365 * 24 * 60 * 60 * 1000, label: '۱ سال' }
+};
+
+let currentTeacher = null;
+let adminLoggedIn = false;
+let examState = null;
+let pendingResultScreen = null;
+let pendingExam = null;
+let pendingStudentName = '';
+
+function escAttr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ===================== تاریخچه =====================
+history.replaceState({ screen: 'screen-choice' }, '', '#screen-choice');
+function show(id, opts = {}) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (!opts.noHistory) {
+    if (opts.replace) history.replaceState({ screen: id }, '', '#' + id);
+    else history.pushState({ screen: id }, '', '#' + id);
+  }
+}
+function goBack() {
+  if (history.length > 1) history.back();
+}
+window.addEventListener('popstate', (e) => {
+  if (pendingResultScreen) {
+    const target = pendingResultScreen;
+    pendingResultScreen = null;
+    show(target);
+    return;
+  }
+  if (examState && examState.active) {
+    if (!examState.exam.disableBackToPrev && examState.currentQ > 0) {
+      examState.currentQ--;
+      renderQuestion();
+    }
+    history.pushState({ screen: 'screen-exam-take' }, '', '#exam');
+    return;
+  }
+  const target = e.state && e.state.screen;
+  if (!target || !document.getElementById(target)) {
+    show('screen-choice', { noHistory: true }); return;
+  }
+  if (target === 'screen-exam-take' && !examState) {
+    show('screen-choice', { noHistory: true }); return;
+  }
+  if (target === 'screen-teacher-panel' && !currentTeacher) {
+    show('screen-choice', { noHistory: true }); return;
+  }
+  if (target === 'screen-admin-panel' && !adminLoggedIn) {
+    show('screen-choice', { noHistory: true }); return;
+  }
+  show(target, { noHistory: true });
+});
+
+// ===================== تم =====================
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+});
+(function initTheme() {
+  const t = document.documentElement.getAttribute('data-theme');
+  document.getElementById('themeToggle').textContent = t === 'dark' ? '🌙' : '☀️';
+})();
+
+// ===================== کمکی =====================
+function genPassword() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz';
+  const teachers = getTeachers();
+  const existing = new Set(teachers.map(t => t.password));
+  for (let attempt = 0; attempt < 100; attempt++) {
+    let p = '';
+    for (let i = 0; i < 6; i++) p += chars[Math.floor(Math.random() * chars.length)];
+    if (!existing.has(p)) return p;
+  }
+  return 'aaaaaa';
+}
+function getTeachers() {
+  try { return JSON.parse(localStorage.getItem(KEYS.teachers) || '[]'); }
+  catch { return []; }
+}
+function saveTeachers(t) { localStorage.setItem(KEYS.teachers, JSON.stringify(t)); }
+function getExams() {
+  try { return JSON.parse(localStorage.getItem(KEYS.exams) || '[]'); }
+  catch { return []; }
+}
+function saveExams(e) { localStorage.setItem(KEYS.exams, JSON.stringify(e)); }
+function getResults() {
+  try { return JSON.parse(localStorage.getItem(KEYS.results) || '[]'); }
+  catch { return []; }
+}
+function saveResults(r) { localStorage.setItem(KEYS.results, JSON.stringify(r)); }
+function remainingDays(expiresAt) {
+  return Math.max(0, Math.ceil((expiresAt - Date.now()) / (24*60*60*1000)));
+}
+function durLabel(key) {
+  return SUBSCRIPTION_DURATIONS[key]?.label || '۳ روز';
+}
+
+// ===================== IP =====================
+async function fetchPublicIP() {
+  try {
+    const r = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+    const data = await r.json();
+    return data.ip || 'نامشخص';
+  } catch (e) {
+    return 'نامشخص';
+  }
+}
+
+// ===================== مدیر =====================
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  const msg = document.getElementById('adminLoginMsg');
+  if (pass === ADMIN_PASSWORD) {
+    adminLoggedIn = true;
+    document.getElementById('adminPass').value = '';
+    msg.textContent = ''; msg.className = 'msg';
+    loadTeachersList();
+    show('screen-admin-panel');
+  } else {
+    msg.textContent = '❌ رمز اشتباه است'; msg.className = 'msg err';
+  }
+}
+function adminLogout() {
+  adminLoggedIn = false;
+  show('screen-choice', { replace: true });
+}
+function showAddTeacherForm() {
+  document.getElementById('add-teacher-form').style.display = 'block';
+  document.getElementById('tName').value = '';
+  document.getElementById('tDuration').value = '3days';
+  document.getElementById('createTeacherMsg').textContent = '';
+  document.getElementById('createTeacherMsg').className = 'msg';
+}
+function cancelAddTeacher() {
+  document.getElementById('add-teacher-form').style.display = 'none';
+}
+function createTeacher() {
+  const name = document.getElementById('tName').value.trim();
+  const durationKey = document.getElementById('tDuration').value;
+  const duration = SUBSCRIPTION_DURATIONS[durationKey];
+  const msg = document.getElementById('createTeacherMsg');
+  if (!name) { msg.textContent = '⚠️ نام معلم را وارد کنید'; msg.className = 'msg err'; return; }
+  const teachers = getTeachers();
+  const password = genPassword();
+  teachers.push({
+    id: 't_' + Date.now(),
+    name: name,
+    password: password,
+    durationKey: durationKey,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + duration.ms
+  });
+  saveTeachers(teachers);
+  msg.innerHTML = `✅ معلم ثبت شد<br>رمز: <span class="teacher-pass">${password}</span><br>مدت: <strong>${duration.label}</strong><br>این رمز را به معلم بدهید`;
+  msg.className = 'msg ok';
+  loadTeachersList();
+}
+function loadTeachersList() {
+  const teachers = getTeachers();
+  const list = document.getElementById('teachers-list');
+  if (teachers.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:10px;font-size:.85rem;">هیچ معلمی ثبت نشده است.</p>';
+    return;
+  }
+  list.innerHTML = teachers.map(t => {
+    const days = remainingDays(t.expiresAt);
+    const expired = days === 0;
+    const badgeClass = expired ? 'expired' : days <= 1 ? 'warning' : 'active';
+    const badgeText = expired ? '❌ منقضی شده' : `${days} روز دیگر مهلت پایان می‌یابد`;
+    const durKey = t.durationKey || '3days';
+    const durCls = durKey === '1year' ? 'year' : 'short';
+    return `
+      <div class="item-box">
+        <div class="teacher-item">
+          <div class="teacher-info">
+            <div class="teacher-name">${escAttr(t.name)}</div>
+            <div class="teacher-meta">
+              🔑 رمز: <span class="teacher-pass">${escAttr(t.password)}</span>
+              <span class="dur-badge ${durCls}">${durLabel(durKey)}</span>
+            </div>
+            <div class="expiry-badge ${badgeClass}">${badgeText}</div>
+          </div>
+          <div>
+            <button class="small primary" onclick="renewTeacher('${t.id}')">🔄 تمدید</button>
+            <button class="small" onclick="resetTeacherPass('${t.id}')">🔑 رمز جدید</button>
+            <button class="small danger" onclick="deleteTeacher('${t.id}')">🗑 حذف</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function renewTeacher(id) {
+  const teachers = getTeachers();
+  const t = teachers.find(x => x.id === id);
+  if (!t) return;
+  const choice = prompt(`مدت تمدید برای «${t.name}»:\n۱ = ۳ روز\n۲ = ۱ سال`, '1');
+  if (!choice) return;
+  const key = choice === '2' ? '1year' : '3days';
+  const duration = SUBSCRIPTION_DURATIONS[key];
+  t.expiresAt = Date.now() + duration.ms;
+  t.durationKey = key;
+  saveTeachers(teachers);
+  loadTeachersList();
+  alert(`✅ اشتراک ${duration.label} تمدید شد`);
+}
+function resetTeacherPass(id) {
+  const teachers = getTeachers();
+  const t = teachers.find(x => x.id === id);
+  if (!t) return;
+  if (!confirm(`رمز جدید برای «${t.name}» تولید شود؟ رمز قبلی باطل می‌شود.`)) return;
+  t.password = genPassword();
+  saveTeachers(teachers);
+  loadTeachersList();
+  alert(`✅ رمز جدید: ${t.password}`);
+}
+function deleteTeacher(id) {
+  if (!confirm('آیا از حذف این معلم مطمئنید؟')) return;
+  saveTeachers(getTeachers().filter(t => t.id !== id));
+  loadTeachersList();
+}
+
+// ===================== معلم (فقط با رمز) =====================
+function teacherLogin() {
+  const pass = document.getElementById('teacherPass').value.trim().toLowerCase();
+  const msg = document.getElementById('teacherLoginMsg');
+  if (!pass) { msg.textContent = '⚠️ رمز را وارد کنید'; msg.className = 'msg err'; return; }
+  const teachers = getTeachers();
+  const t = teachers.find(x => x.password === pass);
+  if (!t) { msg.textContent = '❌ رمز اشتباه است'; msg.className = 'msg err'; return; }
+  if (Date.now() > t.expiresAt) {
+    msg.textContent = `⏰ مهلت حساب «${t.name}» به پایان رسیده. از مدیر بخواهید تمدید کند.`;
+    msg.className = 'msg err'; return;
+  }
+  currentTeacher = t;
+  document.getElementById('teacherPass').value = '';
+  msg.textContent = ''; msg.className = 'msg';
+  loadTeacherPanel();
+  show('screen-teacher-panel');
+}
+function teacherLogout() {
+  currentTeacher = null;
+  show('screen-choice', { replace: true });
+}
+function loadTeacherPanel() {
+  if (!currentTeacher) { show('screen-teacher-login'); return; }
+  document.getElementById('teacherPanelTitle').textContent = '👨‍🏫 پنل ' + currentTeacher.name;
+  const days = remainingDays(currentTeacher.expiresAt);
+  const durKey = currentTeacher.durationKey || '3days';
+  document.getElementById('teacherExpiryDisplay').innerHTML = `
+    <div class="expiry-badge ${days <= 1 ? 'warning' : 'active'}" style="width:100%;text-align:center;padding:6px;">
+      ⏳ ${days} روز دیگر مهلت پایان می‌یابد • ${durLabel(durKey)}
+    </div>
+  `;
+  const exams = getExams().filter(e => e.teacherId === currentTeacher.id);
+  const list = document.getElementById('exams-list');
+  if (exams.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:10px;font-size:.85rem;">هنوز آزمونی نساخته‌اید.</p>';
+    return;
+  }
+  list.innerHTML = exams.map(e => {
+    const tags = [];
+    if (e.isPrivate) tags.push('🔒 خصوصی');
+    if (e.disableBackToPrev) tags.push('🚫 بدون برگشت');
+    if (e.hideScore) tags.push('🙈 نمره مخفی');
+    return `
+      <div class="item-box">
+        <div class="teacher-item">
+          <div class="teacher-info">
+            <div class="teacher-name">${escAttr(e.title)}</div>
+            <div class="teacher-meta">
+              ${e.questions.length} سؤال${tags.length ? ' • ' + tags.join(' • ') : ''}
+            </div>
+          </div>
+          <button class="small danger" onclick="deleteExam('${e.id}')">🗑 حذف</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function deleteExam(id) {
+  if (!confirm('حذف این آزمون؟')) return;
+  saveExams(getExams().filter(e => e.id !== id));
+  loadTeacherPanel();
+}
+
+// ===================== ساخت آزمون =====================
+let currentQuestions = [];
+let allowedStudents = [];
+function showCreateExam() {
+  currentQuestions = []; allowedStudents = [];
+  document.getElementById('examTitle').value = '';
+  document.getElementById('isPrivate').checked = false;
+  document.getElementById('disableBack').checked = false;
+  document.getElementById('hideScore').checked = false;
+  document.getElementById('private-section').style.display = 'none';
+  document.getElementById('allowedStudentInput').value = '';
+  renderQuestions(); renderAllowedList();
+  show('screen-create-exam');
+}
+function toggleSetting(id) {
+  const cb = document.getElementById(id);
+  cb.checked = !cb.checked;
+  if (id === 'isPrivate') togglePrivate();
+}
+function togglePrivate() {
+  const isP = document.getElementById('isPrivate').checked;
+  document.getElementById('private-section').style.display = isP ? 'block' : 'none';
+}
+function addAllowedStudent() {
+  const inp = document.getElementById('allowedStudentInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (allowedStudents.includes(name)) { alert('این نام قبلاً اضافه شده'); return; }
+  allowedStudents.push(name); inp.value = ''; renderAllowedList();
+}
+function removeAllowedStudent(i) { allowedStudents.splice(i, 1); renderAllowedList(); }
+function renderAllowedList() {
+  const c = document.getElementById('allowed-list');
+  if (allowedStudents.length === 0) {
+    c.innerHTML = '<p style="color:var(--muted);font-size:.78rem;padding:8px;">هنوز دانش‌آموزی اضافه نشده</p>';
+    return;
+  }
+  c.innerHTML = allowedStudents.map((n, i) => `
+    <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;">
+      <span>👤 ${escAttr(n)}</span>
+      <button class="small danger" onclick="removeAllowedStudent(${i})">حذف</button>
+    </div>
+  `).join('');
+}
+function addQuestion() {
+  currentQuestions.push({ q: '', options: ['', '', '', ''], answer: 0 });
+  renderQuestions();
+}
+function removeQuestion(i) { currentQuestions.splice(i, 1); renderQuestions(); }
+function renderQuestions() {
+  const c = document.getElementById('questions-container');
+  if (currentQuestions.length === 0) {
+    c.innerHTML = '<p style="color:var(--muted);text-align:center;padding:12px;font-size:.85rem;">هنوز سؤالی اضافه نشده</p>';
+    return;
+  }
+  c.innerHTML = currentQuestions.map((q, i) => `
+    <div class="question-edit">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h4>سؤال ${i + 1}</h4>
+        <button class="small danger" onclick="removeQuestion(${i})">حذف سؤال</button>
+      </div>
+      <input type="text" placeholder="متن سؤال" value="${escAttr(q.q)}"
+             oninput="currentQuestions[${i}].q = this.value">
+      ${q.options.map((opt, j) => `
+        <div class="option-row">
+          <label>
+            <input type="radio" name="ans_${i}" ${q.answer === j ? 'checked' : ''}
+                   onchange="currentQuestions[${i}].answer = ${j}">
+            صحیح
+          </label>
+          <input type="text" placeholder="گزینه ${j + 1}" value="${escAttr(opt)}"
+                 oninput="currentQuestions[${i}].options[${j}] = this.value">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+function saveExam() {
+  const title = document.getElementById('examTitle').value.trim();
+  const isPrivate = document.getElementById('isPrivate').checked;
+  const disableBackToPrev = document.getElementById('disableBack').checked;
+  const hideScore = document.getElementById('hideScore').checked;
+  if (!title) { alert('⚠️ عنوان آزمون را وارد کنید'); return; }
+  if (currentQuestions.length === 0) { alert('⚠️ حداقل یک سؤال اضافه کنید'); return; }
+  if (isPrivate && allowedStudents.length === 0) { alert('⚠️ برای آزمون خصوصی حداقل یک دانش‌آموز اضافه کنید'); return; }
+  for (let i = 0; i < currentQuestions.length; i++) {
+    const q = currentQuestions[i];
+    if (!q.q.trim()) { alert(`⚠️ متن سؤال ${i+1} خالی است`); return; }
+    for (let j = 0; j < 4; j++) {
+      if (!q.options[j].trim()) { alert(`⚠️ گزینه ${j+1} از سؤال ${i+1} خالی است`); return; }
+    }
+  }
+  const exams = getExams();
+  exams.push({
+    id: 'exam_' + Date.now(),
+    teacherId: currentTeacher.id,
+    teacherName: currentTeacher.name,
+    title: title,
+    isPrivate: isPrivate,
+    allowedStudents: isPrivate ? [...allowedStudents] : [],
+    disableBackToPrev: disableBackToPrev,
+    hideScore: hideScore,
+    questions: currentQuestions.map(q => ({ q: q.q, options: [...q.options], answer: q.answer }))
+  });
+  saveExams(exams);
+  alert('✅ آزمون ذخیره شد');
+  loadTeacherPanel();
+  goBack();
+}
+
+// ===================== نتایج =====================
+function showResultsScreen() {
+  const results = getResults().filter(r => r.teacherId === currentTeacher.id);
+  const list = document.getElementById('results-list');
+  if (results.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:12px;">هنوز نتیجه‌ای ثبت نشده</p>';
+  } else {
+    list.innerHTML = `
+      <table class="result-table">
+        <thead><tr><th>دانش‌آموز</th><th>آزمون</th><th>نمره</th><th>وضعیت</th><th>IP</th></tr></thead>
+        <tbody>
+          ${results.slice().reverse().map(r => {
+            const ipDisplay = r.ip ? `<span class="ip-cell">${escAttr(r.ip)}</span>` : '—';
+            if (r.cheated) {
+              return `<tr>
+                <td>${escAttr(r.studentName)}</td>
+                <td>${escAttr(r.examTitle)}</td>
+                <td class="score-bad">۰ / ${r.total}</td>
+                <td><span class="cheat-badge">🚫 تقلب</span></td>
+                <td>${ipDisplay}</td>
+              </tr>`;
+            }
+            const pct = (r.score / r.total) * 100;
+            const cls = pct >= 70 ? 'score-good' : pct >= 40 ? 'score-mid' : 'score-bad';
+            return `<tr>
+              <td>${escAttr(r.studentName)}</td>
+              <td>${escAttr(r.examTitle)}</td>
+              <td class="${cls}">${r.score} / ${r.total}</td>
+              <td>—</td>
+              <td>${ipDisplay}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  show('screen-results-list');
+}
+
+// ===================== دانش‌آموز =====================
+function prepareStudentScreen() {
+  const exams = getExams();
+  const select = document.getElementById('examSelect');
+  const msg = document.getElementById('studentMsg');
+  const note = document.getElementById('student-private-note');
+  msg.textContent = ''; msg.className = 'msg';
+  document.getElementById('studentName').value = '';
+  if (exams.length === 0) {
+    select.innerHTML = '<option value="">هیچ آزمونی موجود نیست</option>';
+    note.innerHTML = '';
+  } else {
+    select.innerHTML = exams.map(e =>
+      `<option value="${e.id}">${e.isPrivate ? '🔒 ' : ''}${escAttr(e.title)} — ${escAttr(e.teacherName)} (${e.questions.length} سؤال)</option>`
+    ).join('');
+    note.innerHTML = '';
+  }
+  select.onchange = updatePrivateNote;
+  updatePrivateNote();
+  show('screen-student');
+}
+function updatePrivateNote() {
+  const examId = document.getElementById('examSelect').value;
+  const note = document.getElementById('student-private-note');
+  const exam = getExams().find(e => e.id === examId);
+  if (exam && exam.isPrivate) {
+    note.innerHTML = '<div class="private-note">🔒 آزمون خصوصی — نام خود را صحیح وارد کنید</div>';
+  } else { note.innerHTML = ''; }
+}
+function prepareExamStart() {
+  const name = document.getElementById('studentName').value.trim();
+  const examId = document.getElementById('examSelect').value;
+  const msg = document.getElementById('studentMsg');
+  if (!name) { msg.textContent = '⚠️ لطفاً نام خود را وارد کنید'; msg.className = 'msg err'; return; }
+  if (!examId) { msg.textContent = '⚠️ آزمونی موجود نیست'; msg.className = 'msg err'; return; }
+  const exam = getExams().find(e => e.id === examId);
+  if (!exam) { msg.textContent = '⚠️ آزمون پیدا نشد'; msg.className = 'msg err'; return; }
+  if (exam.isPrivate) {
+    if (!exam.allowedStudents.includes(name)) {
+      msg.innerHTML = '❌ نام خود را صحیح وارد کنید'; msg.className = 'msg err'; return;
+    }
+  }
+  pendingExam = exam;
+  pendingStudentName = name;
+  msg.textContent = ''; msg.className = 'msg';
+  show('screen-exam-warning');
+}
+
+// ===================== شروع آزمون + ضد تقلب =====================
+function beginExamSession() {
+  examState = {
+    exam: pendingExam,
+    studentName: pendingStudentName,
+    answers: new Array(pendingExam.questions.length).fill(-1),
+    currentQ: 0,
+    cheated: false,
+    active: true,
+    ip: null,
+    sessionId: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)
+  };
+  // ثبت نشست فعال در localStorage (برای تشخیص چند تب روی یک دستگاه)
+  localStorage.setItem(KEYS.activeExam, JSON.stringify({
+    sessionId: examState.sessionId,
+    studentName: examState.studentName,
+    timestamp: Date.now()
+  }));
+  // دریافت IP به صورت async
+  fetchPublicIP().then(ip => { if (examState) examState.ip = ip; });
+  document.getElementById('examTitleDisplay').textContent = '📝 ' + pendingExam.title;
+  startAntiCheat();
+  renderQuestion();
+  show('screen-exam-take');
+}
+function renderQuestion() {
+  const q = examState.exam.questions[examState.currentQ];
+  const total = examState.exam.questions.length;
+  const idx = examState.currentQ;
+  document.getElementById('questionCounter').textContent = `سؤال ${idx + 1} از ${total}`;
+  document.getElementById('examProgress').style.width = ((idx + 1) / total * 100) + '%';
+  document.getElementById('question-display').innerHTML = `
+    <h3 style="margin:14px 0;">${escAttr(q.q)}</h3>
+    ${q.options.map((opt, j) => `
+      <label class="option-label">
+        <input type="radio" name="currentQ" value="${j}"
+               ${examState.answers[idx] === j ? 'checked' : ''}
+               onchange="examState.answers[${idx}] = ${j}">
+        <span>${escAttr(opt)}</span>
+      </label>
+    `).join('')}
+  `;
+  document.getElementById('nextBtn').textContent =
+    idx === total - 1 ? '✅ پایان و مشاهده نتیجه' : 'سؤال بعدی ➡️';
+  const prevBtn = document.getElementById('prevBtn');
+  const canGoBack = idx > 0 && !examState.exam.disableBackToPrev;
+  prevBtn.style.display = canGoBack ? 'block' : 'none';
+}
+function prevQuestion() {
+  if (!examState || !examState.active) return;
+  if (examState.exam.disableBackToPrev) return;
+  if (examState.currentQ > 0) { examState.currentQ--; renderQuestion(); }
+}
+function nextQuestion() {
+  if (!examState || !examState.active) return;
+  if (examState.answers[examState.currentQ] === -1) { alert('⚠️ لطفاً یک گزینه انتخاب کنید'); return; }
+  if (examState.currentQ < examState.exam.questions.length - 1) {
+    examState.currentQ++; renderQuestion();
+  } else { finishExamNormal(); }
+}
+
+// ===== ضد تقلب =====
+function onVisibilityChange() {
+  if (examState && examState.active && document.hidden) detectCheat();
+}
+function onPageHide() {
+  if (examState && examState.active) detectCheat();
+}
+function startAntiCheat() {
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onPageHide);
+}
+function stopAntiCheat() {
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('pagehide', onPageHide);
+}
+function detectCheat() {
+  if (!examState || examState.cheated) return;
+  examState.cheated = true;
+  examState.active = false;
+  stopAntiCheat();
+  // پاک کردن نشست فعال
+  localStorage.removeItem(KEYS.activeExam);
+  const results = getResults();
+  results.push({
+    id: 'res_' + Date.now(),
+    examId: examState.exam.id,
+    examTitle: examState.exam.title,
+    teacherId: examState.exam.teacherId,
+    teacherName: examState.exam.teacherName,
+    studentName: examState.studentName,
+    score: 0,
+    total: examState.exam.questions.length,
+    cheated: true,
+    ip: examState.ip || 'نامشخص',
+    answers: [...examState.answers],
+    date: new Date().toISOString()
+  });
+  saveResults(results);
+  examState = null;
+  pendingResultScreen = 'screen-cheated';
+  history.go(-2);
+}
+function finishExamNormal() {
+  if (!examState || !examState.active) return;
+  stopAntiCheat();
+  let correct = 0;
+  examState.exam.questions.forEach((q, i) => {
+    if (examState.answers[i] === q.answer) correct++;
+  });
+  // پاک کردن نشست فعال
+  localStorage.removeItem(KEYS.activeExam);
+  const results = getResults();
+  results.push({
+    id: 'res_' + Date.now(),
+    examId: examState.exam.id,
+    examTitle: examState.exam.title,
+    teacherId: examState.exam.teacherId,
+    teacherName: examState.exam.teacherName,
+    studentName: examState.studentName,
+    score: correct,
+    total: examState.exam.questions.length,
+    cheated: false,
+    ip: examState.ip || 'نامشخص',
+    answers: [...examState.answers],
+    date: new Date().toISOString()
+  });
+  saveResults(results);
+
+  const hideScore = examState.exam.hideScore;
+  const pct = (correct / examState.exam.questions.length) * 100;
+  const cls = pct >= 70 ? 'good' : pct >= 40 ? 'mid' : 'bad';
+  if (hideScore) {
+    document.getElementById('resultDisplay').innerHTML = `
+      <p style="color:var(--muted);font-size:.9rem;">${escAttr(examState.studentName)} عزیز</p>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">آزمون: ${escAttr(examState.exam.title)}</p>
+      <div style="font-size:2.5rem;margin:18px 0;">✅</div>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.9;">
+        پاسخ‌های شما با موفقیت ثبت شد.<br>
+        <strong style="color:var(--purple);">نمرهٔ شما توسط معلم اعلام خواهد شد.</strong>
+      </p>
+    `;
+  } else {
+    document.getElementById('resultDisplay').innerHTML = `
+      <p style="color:var(--muted);font-size:.9rem;">${escAttr(examState.studentName)} عزیز</p>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">آزمون: ${escAttr(examState.exam.title)}</p>
+      <div class="score ${cls}">${correct} / ${examState.exam.questions.length}</div>
+      <p style="color:var(--muted);font-size:.9rem;">درصد: ${pct.toFixed(0)}٪</p>
+    `;
+  }
+  examState = null;
+  pendingResultScreen = 'screen-result';
+  history.go(-2);
+}
+</script>
+</body>
+</html>
